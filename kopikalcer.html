@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Coffee Kalcer - Premium Coffee Experience</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ac2d00",
+                        "primary-container": "#d53e0b",
+                        "on-primary": "#ffffff",
+                        "on-primary-container": "#fffbff",
+                        "secondary": "#5f5e5e",
+                        "secondary-container": "#e2dfde",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#795347",
+                        "tertiary-container": "#946b5e",
+                        "on-tertiary": "#ffffff",
+                        "surface": "#f9f9f9",
+                        "surface-dim": "#dadada",
+                        "surface-bright": "#f9f9f9",
+                        "surface-container": "#eeeeee",
+                        "surface-container-low": "#f3f3f3",
+                        "surface-container-high": "#e8e8e8",
+                        "surface-container-highest": "#e2e2e2",
+                        "surface-container-lowest": "#ffffff",
+                        "outline": "#8f7068",
+                        "outline-variant": "#e4beb4",
+                        "on-surface": "#1a1c1c",
+                        "on-surface-variant": "#5b4139",
+                        "background": "#f9f9f9",
+                        "on-background": "#1a1c1c",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "primary-fixed": "#ffdbd1",
+                        "primary-fixed-dim": "#ffb5a0",
+                        "on-primary-fixed": "#3b0900",
+                        "on-primary-fixed-variant": "#872100",
+                        "secondary-fixed": "#e5e2e1",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "on-secondary-fixed-variant": "#474746",
+                        "tertiary-fixed": "#ffdbd0",
+                        "tertiary-fixed-dim": "#edbbac",
+                        "on-tertiary-fixed": "#2f140b",
+                        "on-tertiary-fixed-variant": "#613e33"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "stack-xs": "0.25rem",
+                        "stack-sm": "0.5rem",
+                        "stack-md": "1rem",
+                        "stack-lg": "1.5rem",
+                        "gutter-grid": "1rem",
+                        "margin-mobile": "1.25rem"
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        body: ['Inter', 'sans-serif'],
+                        headline: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .striped-edge {
+            background-image: repeating-linear-gradient(-45deg, rgba(172, 45, 0, 0.1), rgba(172, 45, 0, 0.1) 10px, transparent 10px, transparent 20px);
+        }
+        .striped-accent {
+            background-image: repeating-linear-gradient(45deg, #ac2d00 0px, #ac2d00 1px, transparent 1px, transparent 6px);
+            opacity: 0.15;
+        }
+        .voucher-stripe {
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(172, 45, 0, 0.05) 10px, rgba(172, 45, 0, 0.05) 20px);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .bottom-drawer {
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .bottom-drawer.active {
+            transform: translateY(0);
+        }
+        .overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .loading-dots span {
+            width: 6px; height: 6px; margin: 0 3px; background-color: #ac2d00;
+            border-radius: 50%; display: inline-block;
+            animation: dots-wave 1.4s infinite ease-in-out both;
+        }
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes dots-wave {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.3; }
+            40% { transform: scale(1.0); opacity: 1; }
+        }
+        .striped-detail {
+            width: 40px; height: 4px;
+            background: repeating-linear-gradient(45deg, #ac2d00, #ac2d00 4px, #ffffff 4px, #ffffff 8px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Shared Components ---
+
+        const TopAppBar = ({ title = "Salatiga" }) => (
+            <header className="w-full top-0 sticky bg-surface dark:bg-surface-dim border-b border-outline-variant dark:border-outline z-40 flex justify-between items-center px-margin-mobile h-16">
+                <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary dark:text-primary-fixed">location_on</span>
+                    <h1 className="text-[20px] font-bold text-primary dark:text-primary-fixed">{title}</h1>
+                </div>
+                <div className="flex items-center gap-4">
+                    <button className="material-symbols-outlined text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container-low transition-colors p-2 rounded-full">qr_code_scanner</button>
+                </div>
+            </header>
+        );
+
+        const BottomNavBar = () => {
+            const navigate = useNavigate();
+            const location = useLocation();
+            
+            const tabs = [
+                { id: 'home', icon: 'home', label: 'Home', path: '/home' },
+                { id: 'orders', icon: 'shopping_bag', label: 'Orders', path: '/orders' },
+                { id: 'profile', icon: 'person', label: 'Profile', path: '/profile' }
+            ];
+
+            return (
+                <nav className="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center h-16 px-4 bg-surface border-t border-outline-variant shadow-sm">
+                    {tabs.map(tab => {
+                        const isActive = location.pathname === tab.path;
+                        return (
+                            <button 
+                                key={tab.id}
+                                onClick={() => navigate(tab.path)}
+                                className={`flex flex-col items-center justify-center transition-all px-4 py-1 rounded-lg ${isActive ? 'text-primary font-bold' : 'text-secondary opacity-40'}`}
+                            >
+                                <span className={`material-symbols-outlined ${isActive ? '[font-variation-settings:"FILL"_1]' : ''}`}>{tab.icon}</span>
+                                <span className="text-[11px] uppercase tracking-wider">{tab.label}</span>
+                            </button>
+                        );
+                    })}
+                </nav>
+            );
+        };
+
+        // --- Screens ---
+
+        const SplashScreen = () => {
+            const navigate = useNavigate();
+            useEffect(() => {
+                const timer = setTimeout(() => navigate('/login'), 3000);
+                return () => clearTimeout(timer);
+            }, []);
+
+            return (
+                <div className="h-screen w-full flex flex-col items-center justify-center bg-white">
+                    <div className="animate-bounce mb-8">
+                        <img className="w-24 h-24 object-contain" src="https://img.icons8.com/color/144/coffee-to-go.png" alt="logo" />
+                    </div>
+                    <div className="flex flex-col items-center">
+                        <h1 className="text-[20px] text-primary tracking-tight font-bold">COFFEE KALCER</h1>
+                        <p className="text-[12px] text-secondary uppercase tracking-[0.2em] mt-1">Brewing Rituals</p>
+                        <div className="striped-detail rounded-full mt-6"></div>
+                    </div>
+                    <div className="absolute bottom-16 flex flex-col items-center">
+                        <div className="loading-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const LoginScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="flex flex-col min-h-screen items-center justify-between bg-surface-container-lowest p-margin-mobile">
+                    <main className="w-full max-w-md flex-1 flex flex-col items-center justify-center pt-12">
+                        <div className="mb-8 relative">
+                            <div className="absolute inset-0 bg-primary/5 rounded-full scale-150"></div>
+                            <img alt="Coffee Kalcer Logo" className="w-24 h-24 relative z-10" src="https://img.icons8.com/color/144/coffee-to-go.png"/>
+                        </div>
+                        <div className="text-center mb-12">
+                            <h1 className="text-[24px] font-bold text-on-surface mb-1">Coffee Kalcer</h1>
+                            <p className="text-[14px] text-secondary">The daily ritual, refined for the modern soul.</p>
+                        </div>
+                        <div className="w-full flex flex-col gap-4">
+                            <button onClick={() => navigate('/home')} className="w-full py-4 bg-primary text-on-primary text-[16px] rounded-lg shadow-sm active:scale-95 transition-all">Create Account</button>
+                            <div className="flex items-center gap-4 my-2">
+                                <div className="h-px flex-1 bg-outline-variant"></div>
+                                <span className="text-[12px] text-secondary">OR CONTINUE WITH</span>
+                                <div className="h-px flex-1 bg-outline-variant"></div>
+                            </div>
+                            <div className="flex flex-col gap-3">
+                                <button onClick={() => navigate('/home')} className="flex items-center justify-center gap-3 w-full py-3.5 border border-outline-variant rounded-lg bg-surface-container-lowest active:bg-surface-container-low transition-colors">
+                                    <img alt="Google" className="w-5 h-5" src="https://img.icons8.com/color/48/google-logo.png"/>
+                                    <span className="text-[16px]">Sign In With Google</span>
+                                </button>
+                                <button onClick={() => navigate('/home')} className="flex items-center justify-center gap-3 w-full py-3.5 border border-outline-variant rounded-lg bg-surface-container-lowest active:bg-surface-container-low transition-colors">
+                                    <span className="material-symbols-outlined text-secondary">mail</span>
+                                    <span className="text-[16px]">Sign In With Email</span>
+                                </button>
+                            </div>
+                        </div>
+                    </main>
+                    <footer className="w-full max-w-md py-8 text-center text-[14px] text-secondary">
+                        By continuing, you agree to our <a className="text-primary font-medium underline" href="#">Terms</a> and <a className="text-primary font-medium underline" href="#">Privacy</a>.
+                    </footer>
+                </div>
+            );
+        };
+
+        const HomeScreen = () => {
+            const navigate = useNavigate();
+            const [activeTab, setActiveTab] = useState('Coffee');
+            
+            return (
+                <div className="pb-24">
+                    <TopAppBar />
+                    <main className="mt-4">
+                        <section className="px-margin-mobile flex flex-col gap-4">
+                            <div className="flex justify-between items-end">
+                                <div>
+                                    <h1 className="text-[24px] font-bold text-on-surface">Hi, Fiki</h1>
+                                    <p className="text-[14px] text-secondary">Ready for your caffeine fix?</p>
+                                </div>
+                                <div className="bg-surface-container-high rounded-full p-1 flex items-center">
+                                    <button className="px-4 py-1.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold">Pick Up</button>
+                                    <button className="px-4 py-1.5 rounded-full text-secondary text-[12px] font-semibold">Delivery</button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="mt-6">
+                            <div className="px-margin-mobile flex justify-between items-center mb-2">
+                                <h2 className="text-[20px] font-semibold">Diskon Hari Ini</h2>
+                                <button onClick={() => navigate('/vouchers')} className="text-[12px] font-bold text-primary">View All</button>
+                            </div>
+                            <div className="flex gap-4 overflow-x-auto px-margin-mobile no-scrollbar snap-x">
+                                <div className="min-w-[280px] h-40 bg-primary-container rounded-xl relative overflow-hidden snap-center voucher-stripe p-4 flex flex-col justify-between text-white">
+                                    <span className="bg-white/20 backdrop-blur-md px-2 py-1 rounded text-[11px] w-fit">Limited Time</span>
+                                    <div>
+                                        <p className="text-[20px] font-bold leading-tight">50% OFF<br/>Selected Beans</p>
+                                        <p className="text-white/80 text-[14px]">Valid until tonight</p>
+                                    </div>
+                                    <span className="absolute right-[-20px] bottom-[-20px] material-symbols-outlined text-white/20 text-[100px] rotate-12">local_cafe</span>
+                                </div>
+                                <div className="min-w-[280px] h-40 bg-tertiary-container rounded-xl relative overflow-hidden snap-center p-4 flex flex-col justify-between text-white">
+                                    <span className="bg-black/10 backdrop-blur-md px-2 py-1 rounded text-[11px] w-fit">Bundle Deal</span>
+                                    <div>
+                                        <p className="text-[20px] font-bold leading-tight">Morning Combo<br/>Pastry + Coffee</p>
+                                        <p className="text-white/80 text-[14px]">Save IDR 15k</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="mt-6 px-margin-mobile">
+                            <div className="flex gap-6 border-b border-outline-variant overflow-x-auto no-scrollbar">
+                                {['Coffee', 'Non-Coffee', 'Pastry', 'Beans'].map(tab => (
+                                    <button 
+                                        key={tab}
+                                        onClick={() => setActiveTab(tab)}
+                                        className={`pb-2 text-[12px] font-bold whitespace-nowrap transition-all ${activeTab === tab ? 'border-b-2 border-primary text-primary' : 'text-secondary'}`}
+                                    >
+                                        {tab}
+                                    </button>
+                                ))}
+                            </div>
+                        </section>
+
+                        <section className="mt-4 px-margin-mobile grid grid-cols-2 gap-4">
+                            {[
+                                { name: 'Spanish Latte', price: 'IDR 22k', img: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?q=80&w=400&auto=format&fit=crop', desc: 'Signature palm sugar latte' },
+                                { name: 'Amerieeea', price: 'IDR 18k', img: 'https://images.unsplash.com/photo-1551033406-611cf9a28f67?q=80&w=400&auto=format&fit=crop', desc: 'Triple shot Americano' },
+                                { name: 'Cappuccino', price: 'IDR 25k', img: 'https://images.unsplash.com/photo-1534778101976-62847782c213?q=80&w=400&auto=format&fit=crop', desc: 'Classic frothy blend' },
+                                { name: 'Salted Caramel', price: 'IDR 28k', img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?q=80&w=400&auto=format&fit=crop', desc: 'Sweet & salty delight' }
+                            ].map((product, i) => (
+                                <div 
+                                    key={i} 
+                                    onClick={() => navigate('/orders')}
+                                    className="bg-white rounded-lg border border-[#F0F0F0] shadow-sm overflow-hidden flex flex-col active:scale-95 transition-all"
+                                >
+                                    <div className="h-40 overflow-hidden relative">
+                                        <img src={product.img} alt={product.name} className="w-full h-full object-cover"/>
+                                        <button className="absolute bottom-2 right-2 bg-primary text-white p-1.5 rounded-full shadow-lg">
+                                            <span className="material-symbols-outlined text-[20px]">add</span>
+                                        </button>
+                                    </div>
+                                    <div className="p-3 flex flex-col">
+                                        <h3 className="text-[16px] font-semibold mb-1 truncate">{product.name}</h3>
+                                        <p className="text-[11px] text-secondary mb-2 truncate">{product.desc}</p>
+                                        <span className="text-primary font-bold">{product.price}</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </section>
+                    </main>
+                    <BottomNavBar />
+                </div>
+            );
+        };
+
+        const VoucherScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="pb-24">
+                    <TopAppBar title="Promo & Vouchers" />
+                    <main className="px-margin-mobile mt-4 space-y-4">
+                        <div className="relative overflow-hidden rounded-xl h-40 flex items-center bg-primary-container">
+                            <div className="absolute inset-0 opacity-10 striped-edge"></div>
+                            <div className="relative z-10 px-6 py-4 text-on-primary-container w-2/3">
+                                <p className="text-[12px] font-bold uppercase tracking-wider mb-1">PROMO HARI INI</p>
+                                <h2 className="text-[24px] font-bold leading-tight mb-2">Pesta Kafein Akhir Pekan</h2>
+                                <p className="text-[14px] opacity-90">Klaim voucher khusus untuk menu signature pilihan.</p>
+                            </div>
+                            <div className="absolute right-0 top-0 bottom-0 w-1/3">
+                                <img className="h-full w-full object-cover" src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?q=80&w=400&auto=format&fit=crop" />
+                            </div>
+                        </div>
+
+                        <div className="flex items-center justify-between mt-6">
+                            <h3 className="text-[20px] font-semibold">Voucher Tersedia</h3>
+                        </div>
+
+                        {[
+                            { title: 'Diskon 30% s/d Rp 30k', sub: 'Min. transaksi Rp 50.000 • Berlaku s/d 24 Des', icon: 'info' },
+                            { title: 'Potongan Rp 15.000', sub: 'Khusus pengguna baru • Menu Kopi Susu', icon: 'schedule', status: 'Hanya 3 jam lagi!' },
+                            { title: 'Beli 1 Gratis 1 Latte', sub: 'Khusus Dine-in • Jam 14:00 - 17:00', icon: 'location_on' }
+                        ].map((v, i) => (
+                            <div key={i} className="bg-surface-container-lowest border border-outline-variant rounded-lg flex overflow-hidden shadow-sm">
+                                <div className="w-4 bg-primary striped-edge"></div>
+                                <div className="flex-grow p-4 flex flex-col justify-between border-r border-dashed border-outline-variant">
+                                    <div>
+                                        <h4 className="text-[18px] font-bold text-on-surface">{v.title}</h4>
+                                        <p className="text-[14px] text-secondary mt-1">{v.sub}</p>
+                                    </div>
+                                    <div className="mt-4 flex items-center gap-2">
+                                        <span className="material-symbols-outlined text-[16px] text-secondary">{v.icon}</span>
+                                        <span className="text-[11px] text-secondary">{v.status || "Syarat & Ketentuan berlaku"}</span>
+                                    </div>
+                                </div>
+                                <div className="w-24 flex flex-col items-center justify-center bg-surface-container-low px-2 gap-2 relative">
+                                    <div className="absolute top-[-8px] left-[-8px] w-4 h-4 bg-surface rounded-full"></div>
+                                    <div className="absolute bottom-[-8px] left-[-8px] w-4 h-4 bg-surface rounded-full"></div>
+                                    <button className="bg-primary text-on-primary text-[12px] font-bold py-2 px-4 rounded-full active:scale-95 transition-transform">PAKAI</button>
+                                </div>
+                            </div>
+                        ))}
+
+                        <div className="bg-surface-container p-6 rounded-xl border border-outline-variant relative overflow-hidden mt-8">
+                            <h4 className="text-[18px] font-bold mb-2">Undang Teman, Dapat Kopi Gratis!</h4>
+                            <p className="text-[14px] text-secondary mb-4 max-w-[200px]">Bagikan kode referalmu dan dapatkan saldo Rp 10.000.</p>
+                            <div className="flex items-center gap-2 bg-surface-container-lowest p-2 rounded-lg border border-outline-variant border-dashed max-w-fit">
+                                <span className="text-[18px] font-bold tracking-widest text-primary">KALCER2024</span>
+                                <button className="material-symbols-outlined text-secondary ml-2">content_copy</button>
+                            </div>
+                        </div>
+                    </main>
+                    <BottomNavBar />
+                </div>
+            );
+        };
+
+        const OrdersScreen = () => {
+            const [isDrawerOpen, setDrawerOpen] = useState(false);
+            const navigate = useNavigate();
+
+            return (
+                <div className="pb-24">
+                    <TopAppBar title="Our Menu" />
+                    <main className="px-margin-mobile pt-4">
+                        <div className="mb-6">
+                            <h1 className="text-[24px] font-bold mb-2">Good morning, Coffee Lover</h1>
+                            <div className="relative">
+                                <input className="w-full h-12 bg-surface-container-low border border-outline-variant rounded-lg px-10 text-[14px] focus:ring-primary focus:border-primary outline-none transition-all" placeholder="Search your favorite brew..."/>
+                                <span className="material-symbols-outlined absolute left-3 top-3 text-secondary">search</span>
+                            </div>
+                        </div>
+
+                        <section className="mb-6">
+                            <label className="text-[12px] font-bold text-secondary mb-2 block uppercase tracking-wider">SPECIAL OFFERS</label>
+                            <div className="relative overflow-hidden bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+                                <div className="absolute right-0 top-0 bottom-0 w-8 striped-accent"></div>
+                                <div>
+                                    <h3 className="text-[20px] font-bold text-primary">Flat 50% OFF</h3>
+                                    <p className="text-[14px] text-secondary">On your first morning brew</p>
+                                </div>
+                                <button className="bg-primary text-on-primary px-4 py-2 rounded-lg text-[12px] font-bold">CLAIM</button>
+                            </div>
+                        </section>
+
+                        <div className="flex gap-4 overflow-x-auto pb-4 no-scrollbar">
+                            {['All Drinks', 'Cold Brew', 'Hot Coffee', 'Pastries'].map((cat, i) => (
+                                <button key={i} className={`${i === 0 ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface'} px-4 py-2 rounded-full text-[11px] font-semibold whitespace-nowrap`}>
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4 mt-4">
+                            {[
+                                { name: 'Spanish Latte', price: '$4.50', rating: '4.8', img: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=400' },
+                                { name: 'Sea Salt Cream', price: '$5.20', rating: '4.9', img: 'https://images.unsplash.com/photo-1559496417-e7f25cb247f3?auto=format&fit=crop&w=400' }
+                            ].map((product, i) => (
+                                <div key={i} onClick={() => setDrawerOpen(true)} className="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm cursor-pointer">
+                                    <div className="h-32 bg-surface-variant">
+                                        <img className="w-full h-full object-cover" src={product.img}/>
+                                    </div>
+                                    <div className="p-3">
+                                        <h4 className="text-[16px] font-semibold truncate">{product.name}</h4>
+                                        <div className="flex items-center gap-1 mt-1">
+                                            <span className="material-symbols-outlined text-[14px] text-primary [font-variation-settings:'FILL'_1]">star</span>
+                                            <span className="text-[11px] text-secondary">{product.rating}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center mt-2">
+                                            <span className="text-primary font-bold">{product.price}</span>
+                                            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-on-primary">
+                                                <span className="material-symbols-outlined text-[20px]">add</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </main>
+
+                    <BottomNavBar />
+
+                    <div className={`overlay fixed inset-0 bg-black/40 z-[60] ${isDrawerOpen ? 'active' : ''}`} onClick={() => setDrawerOpen(false)}></div>
+                    <div className={`bottom-drawer fixed bottom-0 left-0 right-0 z-[70] bg-surface rounded-t-3xl max-h-[795px] overflow-y-auto shadow-2xl ${isDrawerOpen ? 'active' : ''}`}>
+                        <div className="w-12 h-1 bg-outline-variant rounded-full mx-auto my-4"></div>
+                        <div className="px-margin-mobile pb-28">
+                            <div className="flex gap-4 mb-6">
+                                <div className="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0">
+                                    <img className="w-full h-full object-cover" src="https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=400"/>
+                                </div>
+                                <div className="flex flex-col justify-center">
+                                    <h2 className="text-[24px] font-bold leading-tight">Spanish Latte</h2>
+                                    <div className="flex items-center gap-1 mt-1">
+                                        <span className="material-symbols-outlined text-[18px] text-primary [font-variation-settings:'FILL'_1]">star</span>
+                                        <span className="text-[14px] font-semibold">4.8</span>
+                                        <span className="text-[14px] text-secondary ml-1">(200+ Reviews)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="space-y-6">
+                                <div>
+                                    <label className="text-[12px] font-bold text-secondary mb-2 block uppercase">SIZE</label>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <button className="flex flex-col items-center p-3 border border-primary bg-primary/5 rounded-lg">
+                                            <span className="material-symbols-outlined text-primary mb-1">local_cafe</span>
+                                            <span className="text-[11px]">Regular</span>
+                                        </button>
+                                        <button className="flex flex-col items-center p-3 border border-outline-variant rounded-lg">
+                                            <span className="material-symbols-outlined text-secondary mb-1">coffee</span>
+                                            <span className="text-[11px]">Large</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="text-[12px] font-bold text-secondary mb-2 block uppercase">ICE LEVEL</label>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <button className="py-3 border border-primary bg-primary/5 rounded-lg text-[11px] text-center">Normal</button>
+                                        <button className="py-3 border border-outline-variant rounded-lg text-[11px] text-center">Less</button>
+                                        <button className="py-3 border border-outline-variant rounded-lg text-[11px] text-center">No Ice</button>
+                                    </div>
+                                </div>
+                                <button onClick={() => setDrawerOpen(false)} className="w-full bg-primary text-on-primary h-14 rounded-xl text-[18px] font-bold flex items-center justify-center gap-2 shadow-lg">
+                                    Add to Cart • $4.50
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ProfileScreen = () => {
+            const navigate = useNavigate();
+            return (
+                <div className="pb-24">
+                    <TopAppBar title="Profile" />
+                    <main className="px-margin-mobile pt-6">
+                        <section className="flex items-center gap-4 mb-8">
+                            <div className="relative">
+                                <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-primary-fixed shadow-sm">
+                                    <img alt="User Avatar" className="w-full h-full object-cover" src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=200"/>
+                                </div>
+                                <div className="absolute -bottom-1 -right-1 bg-primary text-on-primary rounded-full p-1 border-2 border-surface">
+                                    <span className="material-symbols-outlined text-[16px] block [font-variation-settings:'FILL'_1]">verified</span>
+                                </div>
+                            </div>
+                            <div>
+                                <h1 className="text-[20px] font-bold">Aditya Pratama</h1>
+                                <p className="text-[14px] text-secondary">Gold Member Since 2023</p>
+                                <span className="inline-block mt-1 text-[11px] font-bold bg-primary-fixed text-on-primary-fixed px-2 py-0.5 rounded-full uppercase">PRO ACCOUNT</span>
+                            </div>
+                        </section>
+
+                        <section className="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 mb-6 flex justify-between items-center shadow-sm">
+                            <div>
+                                <p className="text-[12px] font-bold text-secondary uppercase mb-1">Member Point</p>
+                                <div className="flex items-baseline gap-1">
+                                    <span className="text-[24px] font-bold text-primary">2,450</span>
+                                    <span className="text-[14px] text-secondary">Pts</span>
+                                </div>
+                            </div>
+                            <button className="bg-primary text-on-primary text-[12px] font-bold py-2 px-4 rounded-lg active:scale-95 transition-transform">REDEEM</button>
+                        </section>
+
+                        <section className="space-y-2">
+                            <h3 className="text-[12px] font-bold text-secondary px-2 py-1 uppercase">PENGATURAN</h3>
+                            <button className="w-full flex items-center justify-between p-4 bg-surface hover:bg-surface-container-low rounded-xl transition-colors group">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+                                        <span className="material-symbols-outlined">person</span>
+                                    </div>
+                                    <span className="text-[16px]">Akun</span>
+                                </div>
+                                <span className="material-symbols-outlined text-secondary">chevron_right</span>
+                            </button>
+                            
+                            <button onClick={() => navigate('/vouchers')} className="w-full flex items-center justify-between p-4 bg-surface-container-lowest border border-primary-fixed rounded-xl transition-all group relative overflow-hidden text-left">
+                                <div className="flex items-center gap-4 relative z-10">
+                                    <div className="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-md">
+                                        <span className="material-symbols-outlined">account_balance_wallet</span>
+                                    </div>
+                                    <div>
+                                        <span className="text-[16px] font-semibold">Kopi Keuangan</span>
+                                        <p className="text-[11px] text-primary">Saldo: Rp 145.000</p>
+                                    </div>
+                                </div>
+                                <div className="absolute right-0 top-0 bottom-0 w-16 striped-edge opacity-30"></div>
+                                <span className="material-symbols-outlined text-primary relative z-10">arrow_forward</span>
+                            </button>
+
+                            <button onClick={() => navigate('/login')} className="w-full flex items-center justify-center gap-2 p-4 text-error font-bold hover:bg-error-container/10 rounded-xl transition-colors mt-8">
+                                <span className="material-symbols-outlined">logout</span>
+                                Logout
+                            </button>
+                        </section>
+                    </main>
+                    <BottomNavBar />
+                </div>
+            );
+        };
+
+        // --- App Component ---
+
+        const App = () => {
+            return (
+                <div className="max-w-md mx-auto min-h-screen bg-surface shadow-xl relative overflow-x-hidden">
+                    <Routes>
+                        <Route path="/" element={<SplashScreen />} />
+                        <Route path="/login" element={<LoginScreen />} />
+                        <Route path="/home" element={<HomeScreen />} />
+                        <Route path="/vouchers" element={<VoucherScreen />} />
+                        <Route path="/orders" element={<OrdersScreen />} />
+                        <Route path="/profile" element={<ProfileScreen />} />
+                    </Routes>
+                </div>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(
+            <MemoryRouter>
+                <App />
+            </MemoryRouter>
+        );
+    </script>
+</body>
+</html>
